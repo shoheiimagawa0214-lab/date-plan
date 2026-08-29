@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河口湖デートプラン</title>
+<style>
+  :root{
+    --ink:#1f2e2b;
+    --lake:#1f4f4a;
+    --lake-deep:#123331;
+    --amber:#e08c3e;
+    --cream:#f6f1e6;
+    --paper:#fffdf8;
+    --line:#d8cfb8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:"Hiragino Sans","Yu Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .header{
+    background:linear-gradient(180deg,var(--lake) 0%,var(--lake-deep) 100%);
+    color:var(--cream);
+    padding:44px 24px 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  .header::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-1px;
+    height:40px;
+    background:var(--cream);
+    border-radius:60% 60% 0 0 / 100% 100% 0 0;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.18em;
+    opacity:.75;
+    margin-bottom:10px;
+  }
+  h1{
+    font-size:26px;
+    margin:0 0 8px;
+    font-weight:700;
+    line-height:1.4;
+  }
+  .sub{
+    font-size:14px;
+    opacity:.85;
+    line-height:1.6;
+  }
+  main{
+    max-width:480px;
+    margin:0 auto;
+    padding:0 20px 60px;
+  }
+  .route{
+    position:relative;
+    margin-top:8px;
+  }
+  .stop{
+    display:flex;
+    gap:16px;
+    padding:20px 0;
+    position:relative;
+  }
+  .stop:not(:last-child)::before{
+    content:"";
+    position:absolute;
+    left:19px;
+    top:46px;
+    bottom:-4px;
+    width:2px;
+    background:var(--line);
+  }
+  .dot{
+    flex:0 0 auto;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:var(--paper);
+    border:2px solid var(--lake);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    z-index:1;
+  }
+  .stop-card{
+    flex:1;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+  }
+  .stop-title{
+    font-weight:700;
+    font-size:16px;
+    margin:0 0 4px;
+  }
+  .stop-desc{
+    font-size:13px;
+    color:#5a5348;
+    line-height:1.6;
+    margin:0;
+  }
+  .section-label{
+    margin:32px 0 6px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--lake);
+    letter-spacing:.04em;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .option{
+    background:var(--paper);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:14px 16px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .option.selected{
+    border-color:var(--amber);
+    background:#fff8ee;
+  }
+  .option-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .option-name{
+    font-weight:700;
+    font-size:15px;
+  }
+  .check{
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    border:2px solid var(--line);
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    color:var(--paper);
+  }
+  .option.selected .check{
+    border-color:var(--amber);
+    background:var(--amber);
+  }
+  .option-desc{
+    font-size:13px;
+    color:#5a5348;
+    margin-top:6px;
+    line-height:1.6;
+  }
+  .footer-note{
+    margin-top:36px;
+    padding:16px;
+    background:var(--paper);
+    border:1px dashed var(--line);
+    border-radius:14px;
+    font-size:13px;
+    color:#5a5348;
+    line-height:1.7;
+  }
+  .footer-note b{color:var(--ink);}
+  .maplink{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    margin-top:8px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--lake);
+    text-decoration:none;
+    border-bottom:1px solid var(--lake);
+    padding-bottom:1px;
+  }
+  .maplink + .maplink{margin-left:14px;}
+  .maplink:active{opacity:.6;}
+
+  .gate{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    background:linear-gradient(180deg,#1a3a45 0%,#2c5a5c 38%,#3f7466 55%,#123331 100%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    text-align:center;
+    transition:opacity .5s ease, visibility .5s;
+    overflow:hidden;
+  }
+  .gate.hidden{
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  .gate-scene{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+  .gate-content{
+    position:relative;
+    z-index:2;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .gate-badge{
+    font-size:11px;
+    letter-spacing:.2em;
+    color:var(--amber);
+    border:1px solid var(--amber);
+    border-radius:999px;
+    padding:5px 14px;
+    margin-bottom:22px;
+  }
+  .gate-title{
+    color:var(--cream);
+    font-size:22px;
+    font-weight:700;
+    line-height:1.6;
+    margin:0 0 10px;
+  }
+  .gate-sub{
+    color:rgba(246,241,230,.7);
+    font-size:13px;
+    margin-bottom:34px;
+    line-height:1.7;
+  }
+  .gate-buttons{
+    display:flex;
+    gap:14px;
+  }
+  .gate-btn{
+    padding:13px 30px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:700;
+    border:none;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .gate-yes{
+    background:var(--amber);
+    color:#2a1a0a;
+  }
+  .gate-no{
+    background:transparent;
+    border:1px solid rgba(246,241,230,.4);
+    color:var(--cream);
+  }
+  .gate-hint{
+    margin-top:18px;
+    font-size:12px;
+    color:rgba(246,241,230,.55);
+    min-height:16px;
+  }
+  #page-content{
+    opacity:0;
+    transition:opacity .6s ease;
+  }
+  #page-content.revealed{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <svg class="gate-scene" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <!-- sun glow -->
+    <circle cx="200" cy="230" r="90" fill="#e8a355" opacity="0.35"/>
+    <!-- Mt Fuji silhouette -->
+    <polygon points="60,340 160,160 175,160 185,185 215,185 225,160 240,160 340,340" fill="#0e2a28" opacity="0.9"/>
+    <polygon points="168,178 175,160 185,185 178,192" fill="#2c5a5c" opacity="0.6"/>
+    <!-- lake line -->
+    <rect x="0" y="340" width="400" height="2" fill="#e8a355" opacity="0.25"/>
+    <!-- reflection -->
+    <polygon points="60,340 160,420 175,420 185,400 215,400 225,420 240,420 340,340" fill="#0e2a28" opacity="0.35"/>
+    <!-- steam wisps (sauna nod) -->
+    <path d="M300 470 C295 450 315 445 310 425 C305 405 325 400 320 380" stroke="#f6f1e6" stroke-width="4" fill="none" opacity="0.18" stroke-linecap="round"/>
+    <path d="M330 490 C325 470 345 465 340 445 C335 425 355 420 350 400" stroke="#f6f1e6" stroke-width="4" fill="none" opacity="0.14" stroke-linecap="round"/>
+    <!-- gentle water texture -->
+    <path d="M0 380 Q 50 375 100 380 T 200 380 T 300 380 T 400 380" stroke="#e8a355" stroke-width="1" fill="none" opacity="0.15"/>
+    <path d="M0 420 Q 50 415 100 420 T 200 420 T 300 420 T 400 420" stroke="#e8a355" stroke-width="1" fill="none" opacity="0.1"/>
+  </svg>
+  <div class="gate-content">
+  <div class="gate-badge">ENTRANCE ・ 合言葉が必要です</div>
+  <p class="gate-title">今日、ちゃんと楽しむ気持ち<br>持ってきてくれましたか？</p>
+  <p class="gate-sub">この先はランチ・サウナ込みの<br>ちょっとだけ本気のプランです。</p>
+  <div class="gate-buttons">
+    <button class="gate-btn gate-yes" onclick="enterPlan()">はい、準備万端です</button>
+    <button class="gate-btn gate-no" onclick="showHint()">今日はやめておく</button>
+  </div>
+  <div class="gate-hint" id="gate-hint"></div>
+  </div>
+</div>
+
+<div id="page-content">
+<div class="header">
+  <div class="eyebrow">SATURDAY PLAN・河口湖</div>
+  <h1>ランチ→サウナ、<br>そのあとはお楽しみコース</h1>
+  <div class="sub">サウナのあとは気分で決めよう。気になるところタップして見てみて◎</div>
+</div>
+
+<main>
+  <div class="route">
+    <div class="stop">
+      <div class="dot">🍜</div>
+      <div class="stop-card">
+        <p class="stop-title">ランチ</p>
+        <p class="stop-desc">たけ川うどん or ほうとう蔵 歩成。着いたタイミングで空いてる方に決めよう。</p>
+        <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%E3%81%9F%E3%81%91%E5%B7%9D%E3%81%86%E3%81%A9%E3%82%93&query_place_id=ChIJtUS67IRgGWARBpAID-JdVyA" rel="noopener">📍 たけ川うどん</a><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%E3%81%BB%E3%81%86%E3%81%A8%E3%81%86%E8%94%B5%E3%80%80%E6%AD%A9%E6%88%90&query_place_id=ChIJRWMpOodgGWARVvTLLkFplWo" rel="noopener">📍 ほうとう蔵 歩成</a>
+      </div>
+    </div>
+    <div class="stop">
+      <div class="dot">♨️</div>
+      <div class="stop-card">
+        <p class="stop-title">サウナ</p>
+        <p class="stop-desc">FujiSauna で湖畔ととのい。ゆっくり休憩。</p>
+        <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=FujiSauna&query_place_id=ChIJoQEQh0ZhGWARc7wCWXSlDmk" rel="noopener">📍 FujiSaunaを見る</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">サウナのあとは気分で（複数選んでOK）</div>
+  <div class="options" id="options">
+    <div class="option" data-name="御殿場プレミアム・アウトレット">
+      <div class="option-top">
+        <span class="option-name">御殿場プレミアム・アウトレット</span>
+        <span class="check">✓</span>
+      </div>
+      <p class="option-desc">本格的に買い物したいならこちら。河口湖から40〜50分、帰りは東名経由に。</p>
+      <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%E5%BE%A1%E6%AE%BF%E5%A0%B4%E3%83%97%E3%83%AC%E3%83%9F%E3%82%A2%E3%83%A0%E3%83%BB%E3%82%A2%E3%82%A6%E3%83%88%E3%83%AC%E3%83%83%E3%83%88&query_place_id=ChIJ1xlIF991GWARhCPTCES1sFA" rel="noopener" onclick="event.stopPropagation()">📍 御殿場アウトレットを見る</a>
+    </div>
+    <div class="option" data-name="大石公園">
+      <div class="option-top">
+        <span class="option-name">大石公園</span>
+        <span class="check">✓</span>
+      </div>
+      <p class="option-desc">湖の北岸から富士山を一望できる無料スポット。花と湖のコントラストが綺麗。</p>
+      <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E7%9F%B3%E5%85%AC%E5%9C%92&query_place_id=ChIJlSsLjKZfGWARBCllOgtTLqI" rel="noopener" onclick="event.stopPropagation()">📍 大石公園を見る</a>
+    </div>
+    <div class="option" data-name="河口湖 音楽と森の美術館">
+      <div class="option-top">
+        <span class="option-name">河口湖 音楽と森の美術館</span>
+        <span class="check">✓</span>
+      </div>
+      <p class="option-desc">ヨーロッパ風の庭園とオルゴール演奏。ロマンチックな雰囲気でデート向き。</p>
+      <a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%E6%B2%B3%E5%8F%A3%E6%B9%96%E9%9F%B3%E6%A5%BD%E3%81%A8%E6%A3%AE%E3%81%AE%E7%BE%8E%E8%A1%93%E9%A4%A8&query_place_id=ChIJv5BWRU9eGWARdUrfJXihWsw" rel="noopener" onclick="event.stopPropagation()">📍 音楽と森の美術館を見る</a>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <b>雨予報だから傘は必須。</b>気になるスポットにタップしてチェックしておいてくれると、当日そのまま寄れるよ。
+  </div>
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.option').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      el.classList.toggle('selected');
+    });
+  });
+
+  const hints = [
+    "…え、ここで帰るの？",
+    "本当にいい？後で後悔しない？",
+    "しょうがないなあ、じゃあこっちで待ってる。",
+    "（真顔）"
+  ];
+  let hintIndex = 0;
+  function showHint(){
+    const hintEl = document.getElementById('gate-hint');
+    hintEl.textContent = hints[hintIndex % hints.length];
+    hintIndex++;
+  }
+  function enterPlan(){
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('page-content').classList.add('revealed');
+  }
+</script>
+
+</body>
+</html>
